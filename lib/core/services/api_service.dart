@@ -11,12 +11,24 @@ class ApiService {
   static final ApiService instance = ApiService._();
 
   static const String _tokenPrefsKey = 'breakfree_auth_token';
+  static const String _dartDefineBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String productionBaseUrl =
+      'https://bfc-be-production.up.railway.app/api/v1/mobile';
   static String? customBaseUrl;
 
-  /// URL Base API Backend Express (Port default: 5000)
+  /// URL Base API Backend Express:
+  /// - Release build (`flutter build apk/web --release`) otomatis mengarah ke Railway online.
+  /// - Dapat di-override lewat `--dart-define=API_BASE_URL=...` atau `customBaseUrl`.
+  /// - Mode debug lokal tetap memakai `localhost:5000` / `10.0.2.2:5000`.
   static String get baseUrl {
     if (customBaseUrl != null && customBaseUrl!.isNotEmpty) {
       return customBaseUrl!;
+    }
+    if (_dartDefineBaseUrl.trim().isNotEmpty) {
+      return _dartDefineBaseUrl.trim();
+    }
+    if (kReleaseMode) {
+      return productionBaseUrl;
     }
     if (kIsWeb) {
       return 'http://localhost:5000/api/v1/mobile';

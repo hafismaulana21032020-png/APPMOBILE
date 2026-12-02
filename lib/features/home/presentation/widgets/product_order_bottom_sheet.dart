@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_assets.dart';
-import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
 import '../../../cart/domain/services/cart_service.dart';
@@ -833,27 +832,6 @@ class ProductOrderBottomSheet {
                               customPrice: unitPrice,
                               quantity: quantity,
                               note: note,
-                            );
-
-                            final optionSuffix = ' ($finalOption)';
-
-                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  quantity > 1
-                                      ? '$quantity pcs ${product.name}$optionSuffix masuk ke keranjang belanja!'
-                                      : '${product.name}$optionSuffix masuk ke keranjang belanja!',
-                                ),
-                                backgroundColor: AppColors.primaryBrown,
-                                duration: const Duration(seconds: 2),
-                                action: SnackBarAction(
-                                  label: 'Lihat',
-                                  textColor: AppColors.buttonYellow,
-                                  onPressed: () => Navigator.pushNamed(
-                                      context, AppRoutes.cart),
-                                ),
-                              ),
                             );
                           },
                           style: ElevatedButton.styleFrom(
