@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/chat_message_model.dart';
 import '../../domain/models/product_model.dart';
 import '../../domain/services/ai_chat_service.dart';
@@ -502,35 +502,11 @@ class _AiChatViewState extends State<AiChatView> {
   }
 
   Widget _buildProductThumbnail(String rawImage) {
-    final img = rawImage.trim();
-    if (img.startsWith('http://') || img.startsWith('https://')) {
-      return Image.network(
-        img,
-        width: 50,
-        height: 50,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackThumbnail(),
-      );
-    }
-    return Image.asset(
-      img.isNotEmpty ? img : AppAssets.breakfreeArenLatte,
+    return ProductImage(
+      imageUrl: rawImage,
       width: 50,
       height: 50,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _buildFallbackThumbnail(),
-    );
-  }
-
-  Widget _buildFallbackThumbnail() {
-    return Container(
-      width: 50,
-      height: 50,
-      color: AppColors.cardBgColor,
-      child: const Icon(
-        Icons.coffee_rounded,
-        color: AppColors.primaryBrown,
-        size: 24,
-      ),
+      fallbackIconSize: 24,
     );
   }
 

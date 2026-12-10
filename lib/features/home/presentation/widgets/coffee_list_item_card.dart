@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/product_model.dart';
 import 'favorite_heart_button.dart';
 
@@ -52,15 +52,10 @@ class CoffeeListItemCard extends StatelessWidget {
                           colorFilter: isAvailable
                               ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
                               : const ColorFilter.mode(Colors.grey, BlendMode.saturation),
-                          child: Image.asset(
-                            product.image.isNotEmpty ? product.image : AppAssets.breakfreeArenLatte,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: AppColors.cardBgColor,
-                              child: const Center(
-                                child: Icon(Icons.coffee, size: 28, color: AppColors.primaryBrown),
-                              ),
-                            ),
+                          child: ProductImage(
+                            imageUrl: product.image,
+                            fallbackIcon: Icons.coffee,
+                            fallbackIconSize: 28,
                           ),
                         ),
                         if (!isAvailable)

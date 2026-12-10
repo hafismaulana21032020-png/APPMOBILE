@@ -1,4 +1,3 @@
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/utils/app_formatters.dart';
 
 class ProductModel {
@@ -56,7 +55,7 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final rawImage = json['image']?.toString() ?? json['imageUrl']?.toString() ?? '';
-    final image = rawImage.trim().isNotEmpty ? rawImage.trim() : AppAssets.breakfreeArenLatte;
+    final image = rawImage.trim();
 
     int parsePrice(dynamic val) {
       if (val is num) return val.toInt();

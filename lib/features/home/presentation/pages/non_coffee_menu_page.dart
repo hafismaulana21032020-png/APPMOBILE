@@ -29,19 +29,16 @@ class _NonCoffeeMenuPageState extends State<NonCoffeeMenuPage> {
     MenuService.instance.fetchMenu(force: true);
   }
 
-  List<ProductModel> get _coklatProducts => breakfreeMenuItems
+  List<ProductModel> get _coklatProducts => MenuService.instance.allProducts
       .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Coklat')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
-  List<ProductModel> get _tehBuahProducts => breakfreeMenuItems
+  List<ProductModel> get _tehBuahProducts => MenuService.instance.allProducts
       .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Teh & Buah')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
-  List<ProductModel> get _signatureProducts => breakfreeMenuItems
+  List<ProductModel> get _signatureProducts => MenuService.instance.allProducts
       .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Signature')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
   void _onAddToCart(ProductModel product) {

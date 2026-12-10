@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/cart_item_model.dart';
 
 class CartItemCard extends StatelessWidget {
@@ -45,21 +46,12 @@ class CartItemCard extends StatelessWidget {
                     colorFilter: isUnavailable
                         ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
                         : const ColorFilter.mode(Colors.transparent, BlendMode.multiply),
-                    child: Image.asset(
-                      item.image,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        color: AppColors.cardBgColor,
-                        child: Center(
-                          child: Icon(
-                            item.name.toLowerCase().contains('croissant')
-                                ? Icons.bakery_dining_rounded
-                                : Icons.coffee_rounded,
-                            size: 28,
-                            color: AppColors.primaryBrown,
-                          ),
-                        ),
-                      ),
+                    child: ProductImage(
+                      imageUrl: item.image,
+                      fallbackIcon: item.name.toLowerCase().contains('croissant')
+                          ? Icons.bakery_dining_rounded
+                          : Icons.coffee_rounded,
+                      fallbackIconSize: 28,
                     ),
                   ),
                   if (isUnavailable)

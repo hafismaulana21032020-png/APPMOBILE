@@ -29,22 +29,19 @@ class _CoffeeMenuPageState extends State<CoffeeMenuPage> {
     MenuService.instance.fetchMenu(force: true);
   }
 
-  List<ProductModel> get _hotCoffeeProducts => breakfreeMenuItems
+  List<ProductModel> get _hotCoffeeProducts => MenuService.instance.allProducts
       .where((p) =>
           p.category.toLowerCase() == 'kopi' && p.subcategory == 'Hot Coffee')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
-  List<ProductModel> get _iceCoffeeProducts => breakfreeMenuItems
+  List<ProductModel> get _iceCoffeeProducts => MenuService.instance.allProducts
       .where((p) =>
           p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Coffee')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
-  List<ProductModel> get _iceCubeProducts => breakfreeMenuItems
+  List<ProductModel> get _iceCubeProducts => MenuService.instance.allProducts
       .where((p) =>
           p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Cube')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
   void _onAddToCart(ProductModel product) {

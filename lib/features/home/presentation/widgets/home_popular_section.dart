@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
-import '../../data/menu_data.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/product_model.dart';
 import '../../domain/services/menu_service.dart';
 import '../controllers/home_tab_controller.dart';
@@ -22,16 +22,17 @@ class HomePopularSection extends StatelessWidget {
   ];
 
   List<ProductModel> get _popularItems {
+    final catalog = MenuService.instance.allProducts;
     final List<ProductModel> items = [];
     for (final id in _popularProductIds) {
-      final found = breakfreeMenuItems.where((item) => item.id == id);
+      final found = catalog.where((item) => item.id == id);
       if (found.isNotEmpty) {
-        items.add(MenuService.instance.resolveProduct(found.first));
+        items.add(found.first);
       }
     }
     // Jika ada yang belum ditemukan, fallback ke item teratas
     if (items.isEmpty) {
-      return breakfreeMenuItems.take(6).map((e) => MenuService.instance.resolveProduct(e)).toList();
+      return catalog.take(6).toList();
     }
     return items;
   }
@@ -166,19 +167,10 @@ class HomePopularSection extends StatelessWidget {
                                       colorFilter: isAvailable
                                           ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
                                           : const ColorFilter.mode(Colors.grey, BlendMode.saturation),
-                                      child: Image.asset(
-                                        product.image,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            Container(
-                                          color: AppColors.cardBgColor,
-                                          child: const Center(
-                                            child: Icon(
-                                              Icons.fastfood_rounded,
-                                              color: AppColors.primaryBrown,
-                                            ),
-                                          ),
-                                        ),
+                                      child: ProductImage(
+                                        imageUrl: product.image,
+                                        fallbackIcon: Icons.fastfood_rounded,
+                                        fallbackIconSize: 28,
                                       ),
                                     ),
                                     if (!isAvailable)

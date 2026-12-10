@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../../cart/domain/services/cart_service.dart';
 import '../../domain/models/product_model.dart';
 
@@ -238,19 +238,10 @@ class ProductOrderBottomSheet {
                             child: SizedBox(
                               width: 72,
                               height: 72,
-                              child: Image.asset(
-                                product.image.isNotEmpty
-                                    ? product.image
-                                    : AppAssets.breakfreeArenLatte,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                  color: AppColors.cardBgColor,
-                                  child: const Icon(
-                                    Icons.restaurant_rounded,
-                                    color: AppColors.primaryBrown,
-                                  ),
-                                ),
+                              child: ProductImage(
+                                imageUrl: product.image,
+                                fallbackIcon: Icons.restaurant_rounded,
+                                fallbackIconSize: 28,
                               ),
                             ),
                           ),

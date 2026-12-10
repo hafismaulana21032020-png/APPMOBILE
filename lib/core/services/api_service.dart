@@ -41,6 +41,14 @@ class ApiService {
 
   static const String androidFallbackUrl = 'http://192.168.68.104:5000/api/v1/mobile';
 
+  static String get baseOrigin {
+    final uri = Uri.tryParse(baseUrl);
+    if (uri != null && uri.hasScheme && uri.host.isNotEmpty) {
+      return uri.origin;
+    }
+    return 'https://bfc-be-production.up.railway.app';
+  }
+
   String? _authToken;
   String? get authToken => _authToken;
   bool get hasToken => _authToken != null && _authToken!.isNotEmpty;

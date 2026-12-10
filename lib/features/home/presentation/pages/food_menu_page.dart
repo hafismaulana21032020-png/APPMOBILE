@@ -31,36 +31,38 @@ class _FoodMenuPageState extends State<FoodMenuPage> {
   }
 
   ProductModel? get _indomieGorengProduct {
-    final p = breakfreeMenuItems
+    return MenuService.instance.allProducts
         .cast<ProductModel?>()
         .firstWhere((p) => p?.id == 'm-ig-1', orElse: () => null);
-    return p != null ? MenuService.instance.resolveProduct(p) : null;
   }
 
   ProductModel? get _indomieNyemekProduct {
-    final p = breakfreeMenuItems
+    return MenuService.instance.allProducts
         .cast<ProductModel?>()
         .firstWhere((p) => p?.id == 'm-in-1', orElse: () => null);
-    return p != null ? MenuService.instance.resolveProduct(p) : null;
   }
 
-  List<ProductModel> get _paketHematProducts => breakfreeMenuItems
-      .where((p) => p.category == 'Makanan' && p.subcategory == 'Paket')
-      .map((p) => MenuService.instance.resolveProduct(p))
+  List<ProductModel> get _paketHematProducts => MenuService.instance.allProducts
+      .where(
+        (p) =>
+            p.category == 'Makanan' &&
+            p.id != 'm-ig-1' &&
+            p.id != 'm-in-1' &&
+            p.id != 'm-addon-1' &&
+            p.id != 'm-addon-2',
+      )
       .toList();
 
   ProductModel? get _addonTelur {
-    final p = breakfreeMenuItems
+    return MenuService.instance.allProducts
         .cast<ProductModel?>()
         .firstWhere((p) => p?.id == 'm-addon-1', orElse: () => null);
-    return p != null ? MenuService.instance.resolveProduct(p) : null;
   }
 
   ProductModel? get _addonNasi {
-    final p = breakfreeMenuItems
+    return MenuService.instance.allProducts
         .cast<ProductModel?>()
         .firstWhere((p) => p?.id == 'm-addon-2', orElse: () => null);
-    return p != null ? MenuService.instance.resolveProduct(p) : null;
   }
 
   void _onAddToCart(ProductModel product, [String? extra, int? customPrice]) {

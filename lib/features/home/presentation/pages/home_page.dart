@@ -8,7 +8,6 @@ import '../../../account/domain/services/notification_service.dart';
 import '../../../account/domain/services/user_service.dart';
 import '../../../cart/domain/services/cart_service.dart';
 import '../../../order/domain/services/order_service.dart';
-import '../../data/menu_data.dart';
 import '../../domain/models/product_model.dart';
 import '../../domain/services/favorite_service.dart';
 import '../../domain/services/pickup_mode_service.dart';
@@ -72,10 +71,18 @@ class _HomePageState extends State<HomePage> {
   List<ProductModel> get _searchResults {
     final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) return const [];
-    return breakfreeMenuItems.where((product) {
+    return MenuService.instance.allProducts.where((product) {
       return product.name.toLowerCase().contains(query) ||
           product.description.toLowerCase().contains(query);
-    }).map((product) => MenuService.instance.resolveProduct(product)).toList();
+    }).toList();
+  }
+
+  ProductModel get _resolvedBundleIceKopiSusu {
+    final ic2 = MenuService.instance.allProducts.where((p) => p.id == 'ic-2');
+    if (ic2.isNotEmpty && ic2.first.image.isNotEmpty) {
+      return _bundleIceKopiSusu.copyWith(image: ic2.first.image);
+    }
+    return _bundleIceKopiSusu;
   }
 
   void _onAddToCart(ProductModel product) {
@@ -293,7 +300,7 @@ class _HomePageState extends State<HomePage> {
                         isVoucherApplied: isVoucherApplied,
                         onToggleVoucher: _onToggleVoucher,
                         isBundleAvailable: !MenuService.instance.isSoldOut('ic-2', 'Ice Kopi Susu'),
-                        onBundleTap: () => _onAddToCart(_bundleIceKopiSusu),
+                        onBundleTap: () => _onAddToCart(_resolvedBundleIceKopiSusu),
                       ),
                       const SizedBox(height: 20),
 

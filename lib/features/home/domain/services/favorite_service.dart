@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import '../../../../core/services/api_service.dart';
-import '../../data/menu_data.dart';
 import '../models/product_model.dart';
 import 'menu_service.dart';
 
@@ -23,13 +22,13 @@ class FavoriteService extends ChangeNotifier {
     final result = <ProductModel>[];
     final seenNorm = <String>{};
 
-    // Utamakan resolusi dari breakfreeMenuItems agar gambar lokal & varian lengkap
-    for (final localItem in breakfreeMenuItems) {
-      if (isFavorite(localItem.id, localItem.name)) {
-        final norm = MenuService.normalizeName(localItem.name);
+    // Utamakan resolusi dari katalog terpadu MenuService agar foto upload Web POS & status Sold Out terbaru ikut terbawa
+    for (final item in MenuService.instance.allProducts) {
+      if (isFavorite(item.id, item.name)) {
+        final norm = MenuService.normalizeName(item.name);
         if (!seenNorm.contains(norm)) {
           seenNorm.add(norm);
-          result.add(MenuService.instance.resolveProduct(localItem));
+          result.add(MenuService.instance.resolveProduct(item));
         }
       }
     }

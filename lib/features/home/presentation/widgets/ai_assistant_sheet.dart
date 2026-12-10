@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../data/menu_data.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/product_model.dart';
+import '../../domain/services/menu_service.dart';
 import 'ai_chat_view.dart';
 import 'product_order_bottom_sheet.dart';
 
@@ -87,24 +87,17 @@ class _AiAssistantSheetContentState extends State<AiAssistantSheetContent> {
   }
 
   List<ProductModel> _getFallbackRecommendations() {
-    return [
-      breakfreeMenuItems.firstWhere(
-        (p) => p.id == 'ic-3',
-        orElse: () => breakfreeMenuItems.first,
-      ),
-      breakfreeMenuItems.firstWhere(
-        (p) => p.id == 'nk-s-5',
-        orElse: () => breakfreeMenuItems.first,
-      ),
-      breakfreeMenuItems.firstWhere(
-        (p) => p.id == 'm-np-2',
-        orElse: () => breakfreeMenuItems.first,
-      ),
-      breakfreeMenuItems.firstWhere(
-        (p) => p.id == 'snack-2',
-        orElse: () => breakfreeMenuItems.first,
-      ),
-    ];
+    final catalog = MenuService.instance.allProducts;
+    if (catalog.isEmpty) return const [];
+    const targetIds = ['ic-3', 'nk-s-5', 'm-np-2', 'snack-2'];
+    return targetIds
+        .map(
+          (id) => catalog.firstWhere(
+            (p) => p.id == id,
+            orElse: () => catalog.first,
+          ),
+        )
+        .toList();
   }
 
   void _onAddToCart(ProductModel product) {
@@ -504,35 +497,11 @@ class _AiAssistantSheetContentState extends State<AiAssistantSheetContent> {
   }
 
   Widget _buildProductThumbnail(String rawImage) {
-    final img = rawImage.trim();
-    if (img.startsWith('http://') || img.startsWith('https://')) {
-      return Image.network(
-        img,
-        width: 48,
-        height: 48,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackThumbnail(),
-      );
-    }
-    return Image.asset(
-      img.isNotEmpty ? img : AppAssets.breakfreeArenLatte,
+    return ProductImage(
+      imageUrl: rawImage,
       width: 48,
       height: 48,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _buildFallbackThumbnail(),
-    );
-  }
-
-  Widget _buildFallbackThumbnail() {
-    return Container(
-      width: 48,
-      height: 48,
-      color: AppColors.cardBgColor,
-      child: const Icon(
-        Icons.coffee_rounded,
-        color: AppColors.primaryBrown,
-        size: 22,
-      ),
+      fallbackIconSize: 22,
     );
   }
 }

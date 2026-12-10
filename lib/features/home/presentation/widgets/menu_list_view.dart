@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../data/menu_data.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/product_model.dart';
 import '../../domain/services/favorite_service.dart';
 import '../../domain/services/menu_service.dart';
@@ -70,14 +69,14 @@ class _MenuTabContentState extends State<MenuTabContent> {
   }
 
   List<ProductModel> get _bestSellerItems {
+    final catalog = MenuService.instance.allProducts;
     return _bestSellerIds
         .map(
-          (id) => breakfreeMenuItems.firstWhere(
+          (id) => catalog.firstWhere(
             (item) => item.id == id,
-            orElse: () => breakfreeMenuItems.first,
+            orElse: () => catalog.first,
           ),
         )
-        .map((item) => MenuService.instance.resolveProduct(item))
         .toList();
   }
 
@@ -90,14 +89,14 @@ class _MenuTabContentState extends State<MenuTabContent> {
             product.description.toLowerCase().contains(query);
       }).toList();
     }
-    return breakfreeMenuItems.where((product) {
+    return MenuService.instance.allProducts.where((product) {
       final matchesCategory = _selectedCategory == 'Semua' ||
           product.category.toLowerCase() == _selectedCategory.toLowerCase();
       final matchesQuery = query.isEmpty ||
           product.name.toLowerCase().contains(query) ||
           product.description.toLowerCase().contains(query);
       return matchesCategory && matchesQuery;
-    }).map((item) => MenuService.instance.resolveProduct(item)).toList();
+    }).toList();
   }
 
   String? _detailRouteForCategory(String category) {
@@ -325,9 +324,8 @@ class _MenuTabContentState extends State<MenuTabContent> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  ...breakfreeMenuItems
+                  ...MenuService.instance.allProducts
                       .where((item) => !_bestSellerIds.contains(item.id))
-                      .map((p) => MenuService.instance.resolveProduct(p))
                       .map(
                         (product) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -468,21 +466,10 @@ class _MenuCatalogCard extends StatelessWidget {
                           colorFilter: isAvailable
                               ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
                               : const ColorFilter.mode(Colors.grey, BlendMode.saturation),
-                          child: Image.asset(
-                            product.image.isNotEmpty
-                                ? product.image
-                                : AppAssets.breakfreeArenLatte,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: AppColors.cardBgColor,
-                              child: const Center(
-                                child: Icon(
-                                  Icons.coffee_rounded,
-                                  size: 26,
-                                  color: AppColors.primaryBrown,
-                                ),
-                              ),
-                            ),
+                          child: ProductImage(
+                            imageUrl: product.image,
+                            fallbackIcon: Icons.coffee_rounded,
+                            fallbackIconSize: 26,
                           ),
                         ),
                         if (!isAvailable)

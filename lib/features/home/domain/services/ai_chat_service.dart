@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/services/api_service.dart';
-import '../../data/menu_data.dart';
 import '../../domain/models/product_model.dart';
 import '../../../order/domain/services/order_service.dart';
 import '../models/chat_message_model.dart';
+import 'menu_service.dart';
 
 /// Service that powers the BreakFree AI Barista chat bot.
 /// Provides intelligent conversation handling, menu recommendations,
@@ -63,10 +63,10 @@ class AiChatService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Finds a product by ID safely from [breakfreeMenuItems].
+  /// Finds a product by ID safely from synced [MenuService.instance.allProducts].
   ProductModel? _findProduct(String id) {
     try {
-      return breakfreeMenuItems.firstWhere((p) => p.id == id);
+      return MenuService.instance.allProducts.firstWhere((p) => p.id == id);
     } catch (_) {
       return null;
     }
@@ -124,7 +124,9 @@ class AiChatService extends ChangeNotifier {
 
         for (final p in rawProducts) {
           if (p is Map<String, dynamic>) {
-            products.add(ProductModel.fromJson(p));
+            products.add(
+              MenuService.instance.resolveProduct(ProductModel.fromJson(p)),
+            );
           }
         }
 
@@ -531,7 +533,7 @@ class AiChatService extends ChangeNotifier {
     // ---------------------------------------------------------
     // 12. PENCARIAN NAMA PRODUK TERTENTU
     // ---------------------------------------------------------
-    final matchingProducts = breakfreeMenuItems.where((p) {
+    final matchingProducts = MenuService.instance.allProducts.where((p) {
       final name = p.name.toLowerCase();
       final desc = p.description.toLowerCase();
       return name.contains(q) || desc.contains(q);

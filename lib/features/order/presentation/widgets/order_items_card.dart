@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../../cart/domain/models/cart_item_model.dart';
 import '../../domain/models/order_model.dart';
 
@@ -168,21 +169,11 @@ class OrderItemsCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              item.image,
+            child: ProductImage(
+              imageUrl: item.image,
               width: 44,
               height: 44,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 44,
-                height: 44,
-                color: AppColors.cardBgColor,
-                child: const Icon(
-                  Icons.coffee_rounded,
-                  color: AppColors.primaryBrown,
-                  size: 20,
-                ),
-              ),
+              fallbackIconSize: 20,
             ),
           ),
           const SizedBox(width: 12),

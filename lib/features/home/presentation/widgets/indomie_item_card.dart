@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_formatters.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../domain/models/product_model.dart';
 import 'favorite_heart_button.dart';
 
@@ -81,18 +82,11 @@ class _IndomieItemCardState extends State<IndomieItemCard> {
                             colorFilter: isAvailable
                                 ? const ColorFilter.mode(Colors.transparent, BlendMode.multiply)
                                 : const ColorFilter.mode(Colors.grey, BlendMode.saturation),
-                            child: Image.asset(
-                              widget.product.image.isNotEmpty
-                                  ? widget.product.image
-                                  : AppAssets.nasiGorengTelur,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => Container(
-                                color: AppColors.cardBgColor,
-                                child: const Center(
-                                  child: Icon(Icons.restaurant_rounded,
-                                      size: 28, color: AppColors.primaryBrown),
-                                ),
-                              ),
+                            child: ProductImage(
+                              imageUrl: widget.product.image,
+                              fallbackAsset: AppAssets.nasiGorengTelur,
+                              fallbackIcon: Icons.restaurant_rounded,
+                              fallbackIconSize: 28,
                             ),
                           ),
                           if (!isAvailable)

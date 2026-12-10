@@ -29,9 +29,8 @@ class _SnackMenuPageState extends State<SnackMenuPage> {
     MenuService.instance.fetchMenu(force: true);
   }
 
-  List<ProductModel> get _snackProducts => breakfreeMenuItems
+  List<ProductModel> get _snackProducts => MenuService.instance.allProducts
       .where((p) => p.category.toLowerCase() == 'snack')
-      .map((p) => MenuService.instance.resolveProduct(p))
       .toList();
 
   void _onAddToCart(ProductModel product) {
