@@ -45,7 +45,7 @@ class _HomePageState extends State<HomePage> {
     id: 'bundle-ice-kopi-susu',
     name: '2 Ice Kopi Susu',
     price: 28000,
-    category: 'kopi',
+    category: 'Espresso Based',
     subcategory: 'Paket Berdua (2 Cup)',
     description: 'Hemat Rp4.000 dari harga satuan untuk dinikmati berdua.',
     image: AppAssets.breakfreeArenLatte,
@@ -78,7 +78,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   ProductModel get _resolvedBundleIceKopiSusu {
-    final ic2 = MenuService.instance.allProducts.where((p) => p.id == 'ic-2');
+    final ic2 = MenuService.instance.allProducts.where((p) => p.id == '1');
     if (ic2.isNotEmpty && ic2.first.image.isNotEmpty) {
       return _bundleIceKopiSusu.copyWith(image: ic2.first.image);
     }
@@ -299,7 +299,7 @@ class _HomePageState extends State<HomePage> {
                       HomePromoPackagesSlider(
                         isVoucherApplied: isVoucherApplied,
                         onToggleVoucher: _onToggleVoucher,
-                        isBundleAvailable: !MenuService.instance.isSoldOut('ic-2', 'Ice Kopi Susu'),
+                        isBundleAvailable: !MenuService.instance.isSoldOut('1', 'Ice Kopi Susu'),
                         onBundleTap: () => _onAddToCart(_resolvedBundleIceKopiSusu),
                       ),
                       const SizedBox(height: 20),

@@ -24,25 +24,22 @@ class MenuTabContent extends StatefulWidget {
 }
 
 class _MenuTabContentState extends State<MenuTabContent> {
-  static const List<String> _categories = [
-    'Semua',
-    'Favorit',
-    'Kopi',
-    'Non-Kopi',
-    'Makanan',
-    'Snack',
-  ];
-
   static const List<String> _bestSellerIds = [
-    'ic-3', // Breakfree Aren Latte
-    'nk-s-5', // Signature Matcha
-    'm-np-3', // Nasi Ayam Krispi
-    'snack-2', // French Fries
+    '2', // Breakfree Aren Latte
+    '15', // Signature Matcha
+    '35', // Nasi Ayam Crispy
+    '40', // Mix Platter
   ];
 
   final TextEditingController _searchController = TextEditingController();
   late String _selectedCategory;
   String _searchQuery = '';
+
+  List<String> get _categories => [
+        'Semua',
+        'Favorit',
+        ...MenuService.instance.categories,
+      ];
 
   @override
   void initState() {
@@ -100,18 +97,11 @@ class _MenuTabContentState extends State<MenuTabContent> {
   }
 
   String? _detailRouteForCategory(String category) {
-    switch (category.toLowerCase()) {
-      case 'kopi':
-        return AppRoutes.coffeeMenu;
-      case 'non-kopi':
-        return AppRoutes.nonCoffee;
-      case 'makanan':
-        return AppRoutes.foodMenu;
-      case 'snack':
-        return AppRoutes.snackMenu;
-      default:
-        return null;
-    }
+    if (MenuService.isCoffeeCategory(category)) return AppRoutes.coffeeMenu;
+    if (MenuService.isNonCoffeeCategory(category)) return AppRoutes.nonCoffee;
+    if (MenuService.isFoodCategory(category)) return AppRoutes.foodMenu;
+    if (MenuService.isSnackCategory(category)) return AppRoutes.snackMenu;
+    return null;
   }
 
   void _showProductDetailSheet(ProductModel product) {
@@ -223,47 +213,54 @@ class _MenuTabContentState extends State<MenuTabContent> {
           ),
           const SizedBox(height: 14),
 
-          // Wrapping Category Filter Chips (Semua, Kopi, Non-Kopi, Makanan, Snack)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _categories.map((category) {
-              final isSelected = category == _selectedCategory;
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _selectedCategory = category;
-                  });
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primaryBrown : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isSelected
-                          ? Colors.transparent
-                          : AppColors.inputBorderColor,
-                      width: 1.0,
+          // Filter Kategori Horizontal (Sesuai Kategori POS Web, tanpa ShopeeFood)
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: _categories.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final category = _categories[index];
+                final isSelected = category == _selectedCategory;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedCategory = category;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.primaryBrown : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.transparent
+                            : AppColors.inputBorderColor,
+                        width: 1.0,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected ? Colors.white : AppColors.darkBrown,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    category,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.w500,
-                      color: isSelected ? Colors.white : AppColors.darkBrown,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 22),
 
@@ -324,9 +321,41 @@ class _MenuTabContentState extends State<MenuTabContent> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  ...MenuService.instance.allProducts
-                      .where((item) => !_bestSellerIds.contains(item.id))
-                      .map(
+                  ...MenuService.instance.categories.expand((categoryName) {
+                    final catItems = MenuService.instance.allProducts
+                        .where(
+                          (item) =>
+                              item.category.toLowerCase() ==
+                              categoryName.toLowerCase(),
+                        )
+                        .toList();
+                    if (catItems.isEmpty) return const <Widget>[];
+                    return [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10, bottom: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              categoryName,
+                              style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryBrown,
+                              ),
+                            ),
+                            Text(
+                              '${catItems.length} menu',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.secondaryText,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ...catItems.map(
                         (product) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _MenuCatalogCard(
@@ -335,6 +364,8 @@ class _MenuTabContentState extends State<MenuTabContent> {
                           ),
                         ),
                       ),
+                    ];
+                  }),
                 ] else ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -517,14 +548,16 @@ class _MenuCatalogCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Text(
-                            product.formattedPrice,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: isAvailable ? AppColors.secondaryText : const Color(0xFF8C827A),
-                              fontWeight: FontWeight.w500,
+                          Expanded(
+                            child: Text(
+                              '${product.formattedPrice} · ${product.category}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: isAvailable ? AppColors.secondaryText : const Color(0xFF8C827A),
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           if (!isAvailable) ...[

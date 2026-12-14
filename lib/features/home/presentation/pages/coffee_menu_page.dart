@@ -31,17 +31,21 @@ class _CoffeeMenuPageState extends State<CoffeeMenuPage> {
 
   List<ProductModel> get _hotCoffeeProducts => MenuService.instance.allProducts
       .where((p) =>
-          p.category.toLowerCase() == 'kopi' && p.subcategory == 'Hot Coffee')
+          p.category.toLowerCase() == 'hot coffee' ||
+          p.category.toLowerCase() == 'hot coffe' ||
+          p.subcategory == 'Hot Coffee')
       .toList();
 
   List<ProductModel> get _iceCoffeeProducts => MenuService.instance.allProducts
       .where((p) =>
-          p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Coffee')
+          p.category.toLowerCase() == 'espresso based' ||
+          (p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Coffee'))
       .toList();
 
   List<ProductModel> get _iceCubeProducts => MenuService.instance.allProducts
       .where((p) =>
-          p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Cube')
+          p.category.toLowerCase() == 'ice cube' ||
+          (p.category.toLowerCase() == 'kopi' && p.subcategory == 'Ice Cube'))
       .toList();
 
   void _onAddToCart(ProductModel product) {

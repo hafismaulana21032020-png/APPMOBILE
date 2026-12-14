@@ -20,29 +20,74 @@ class HomeCategoryChips extends StatelessWidget {
 
   static const List<_CategoryChipItem> _items = [
     _CategoryChipItem(
-      label: 'Terlaris',
+      label: 'Semua Menu',
       targetCategory: 'Semua',
-      icon: Icons.local_fire_department_rounded,
+      icon: Icons.grid_view_rounded,
     ),
     _CategoryChipItem(
-      label: 'Kopi',
-      targetCategory: 'Kopi',
+      label: 'Espresso Based',
+      targetCategory: 'Espresso Based',
+      icon: Icons.local_cafe_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Hot Coffee',
+      targetCategory: 'Hot Coffee',
       icon: Icons.coffee_rounded,
     ),
     _CategoryChipItem(
-      label: 'Non-Kopi',
-      targetCategory: 'Non-Kopi',
+      label: 'Ice Cube',
+      targetCategory: 'Ice Cube',
+      icon: Icons.ac_unit_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Hot Coklat',
+      targetCategory: 'Hot Coklat',
+      icon: Icons.emoji_food_beverage_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Seneng Teh',
+      targetCategory: 'Seneng Teh',
       icon: Icons.local_drink_rounded,
     ),
     _CategoryChipItem(
-      label: 'Makanan',
-      targetCategory: 'Makanan',
-      icon: Icons.restaurant_rounded,
+      label: 'Signature',
+      targetCategory: 'Signature',
+      icon: Icons.auto_awesome_rounded,
     ),
     _CategoryChipItem(
-      label: 'Camilan',
+      label: 'Herbal',
+      targetCategory: 'Herbal',
+      icon: Icons.spa_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Moctails',
+      targetCategory: 'Moctails',
+      icon: Icons.local_bar_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Indomie',
+      targetCategory: 'Indomie',
+      icon: Icons.ramen_dining_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Nasi',
+      targetCategory: 'Nasi',
+      icon: Icons.rice_bowl_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Paket Hemat',
+      targetCategory: 'Paket Hemat',
+      icon: Icons.inventory_2_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Snack',
       targetCategory: 'Snack',
       icon: Icons.cookie_rounded,
+    ),
+    _CategoryChipItem(
+      label: 'Adds Ons',
+      targetCategory: 'Adds Ons',
+      icon: Icons.add_circle_outline_rounded,
     ),
   ];
 
@@ -94,7 +139,7 @@ class HomeCategoryChips extends StatelessWidget {
                     Icon(
                       item.icon,
                       size: 16,
-                      color: item.label == 'Terlaris'
+                      color: item.label == 'Semua Menu'
                           ? const Color(0xFFE65100)
                           : AppColors.primaryBrown,
                     ),

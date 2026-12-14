@@ -33,37 +33,57 @@ class _FoodMenuPageState extends State<FoodMenuPage> {
   ProductModel? get _indomieGorengProduct {
     return MenuService.instance.allProducts
         .cast<ProductModel?>()
-        .firstWhere((p) => p?.id == 'm-ig-1', orElse: () => null);
+        .firstWhere(
+          (p) => p?.id == '31' || (p?.name.toLowerCase() == 'indomie goreng'),
+          orElse: () => null,
+        );
   }
 
   ProductModel? get _indomieNyemekProduct {
     return MenuService.instance.allProducts
         .cast<ProductModel?>()
-        .firstWhere((p) => p?.id == 'm-in-1', orElse: () => null);
+        .firstWhere(
+          (p) => p?.id == '32' || (p?.name.toLowerCase() == 'indomie nyemek'),
+          orElse: () => null,
+        );
   }
 
   List<ProductModel> get _paketHematProducts => MenuService.instance.allProducts
-      .where(
-        (p) =>
-            p.category == 'Makanan' &&
-            p.id != 'm-ig-1' &&
-            p.id != 'm-in-1' &&
-            p.id != 'm-addon-1' &&
-            p.id != 'm-addon-2',
-      )
+      .where((p) {
+        final c = p.category.toLowerCase();
+        return (c == 'nasi' || c == 'paket hemat' || c == 'makanan') &&
+            p.id != '31' &&
+            p.id != '32' &&
+            p.id != '45' &&
+            p.id != '46' &&
+            p.id != '47';
+      })
       .toList();
 
   ProductModel? get _addonTelur {
     return MenuService.instance.allProducts
         .cast<ProductModel?>()
-        .firstWhere((p) => p?.id == 'm-addon-1', orElse: () => null);
+        .firstWhere(
+          (p) => p?.id == '47' || (p?.name.toLowerCase() == 'telur'),
+          orElse: () => null,
+        );
   }
 
   ProductModel? get _addonNasi {
     return MenuService.instance.allProducts
         .cast<ProductModel?>()
-        .firstWhere((p) => p?.id == 'm-addon-2', orElse: () => null);
+        .firstWhere(
+          (p) => p?.id == '45' || (p?.name.toLowerCase() == 'nasi'),
+          orElse: () => null,
+        );
   }
+
+  List<ProductModel> get _extraAddons => MenuService.instance.allProducts
+      .where((p) {
+        final c = p.category.toLowerCase();
+        return (c == 'adds ons' || c == 'add ons') && p.id != '45' && p.id != '47';
+      })
+      .toList();
 
   void _onAddToCart(ProductModel product, [String? extra, int? customPrice]) {
     ProductOrderBottomSheet.show(
@@ -457,6 +477,18 @@ class _FoodMenuPageState extends State<FoodMenuPage> {
                     ),
                   ],
                 ),
+                if (_extraAddons.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ..._extraAddons.map(
+                    (product) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: NonCoffeeListItemCard(
+                        product: product,
+                        onAddToCart: () => _onAddToCart(product),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
               ],
               const SizedBox(height: 80),

@@ -13,12 +13,12 @@ class HomePopularSection extends StatelessWidget {
   const HomePopularSection({super.key});
 
   static const List<String> _popularProductIds = [
-    'ic-3', // Breakfree Aren Latte
-    'ic-2', // Ice Kopi Susu
-    'nk-s-5', // Signature Matcha
-    'm-ig-1', // Indomie Goreng
-    'snack-5', // Gyoza
-    'hc-3', // Kopi Susu Sarijan
+    '2', // Breakfree Aren Latte
+    '1', // Ice Kopi Susu
+    '15', // Signature Matcha
+    '31', // Indomie Goreng
+    '43', // Gyoza
+    '22', // Kopi Susu
   ];
 
   List<ProductModel> get _popularItems {

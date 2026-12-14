@@ -30,15 +30,29 @@ class _NonCoffeeMenuPageState extends State<NonCoffeeMenuPage> {
   }
 
   List<ProductModel> get _coklatProducts => MenuService.instance.allProducts
-      .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Coklat')
+      .where((p) {
+        final c = p.category.toLowerCase();
+        return c == 'hot coklat' ||
+            c == 'herbal' ||
+            (c == 'non-kopi' && p.subcategory == 'Coklat');
+      })
       .toList();
 
   List<ProductModel> get _tehBuahProducts => MenuService.instance.allProducts
-      .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Teh & Buah')
+      .where((p) {
+        final c = p.category.toLowerCase();
+        return c == 'seneng teh' ||
+            c == 'moctails' ||
+            c == 'mocktails' ||
+            (c == 'non-kopi' && p.subcategory == 'Teh & Buah');
+      })
       .toList();
 
   List<ProductModel> get _signatureProducts => MenuService.instance.allProducts
-      .where((p) => p.category == 'Non-Kopi' && p.subcategory == 'Signature')
+      .where((p) {
+        final c = p.category.toLowerCase();
+        return c == 'signature' || (c == 'non-kopi' && p.subcategory == 'Signature');
+      })
       .toList();
 
   void _onAddToCart(ProductModel product) {

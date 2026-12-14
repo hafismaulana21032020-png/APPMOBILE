@@ -89,7 +89,7 @@ class _AiAssistantSheetContentState extends State<AiAssistantSheetContent> {
   List<ProductModel> _getFallbackRecommendations() {
     final catalog = MenuService.instance.allProducts;
     if (catalog.isEmpty) return const [];
-    const targetIds = ['ic-3', 'nk-s-5', 'm-np-2', 'snack-2'];
+    const targetIds = ['2', '15', '34', '40'];
     return targetIds
         .map(
           (id) => catalog.firstWhere(

@@ -55,7 +55,7 @@ class ProductOrderBottomSheet {
       );
     }
 
-    // 2. KOPI HITAM SARIJAN (Opsi Gula dan Tanpa Gula)
+    // 2. KOPI HITAM (Opsi Gula dan Tanpa Gula)
     if (name.contains('kopi hitam')) {
       return const ProductOptionGroup(
         title: 'Pilihan Gula',
@@ -72,8 +72,8 @@ class ProductOrderBottomSheet {
       );
     }
 
-    // 3. KOPI SUSU SARIJAN (Opsi Gula dan Tanpa Gula)
-    if (name.contains('kopi susu')) {
+    // 3. KOPI SUSU PANAS (Opsi Gula dan Tanpa Gula)
+    if (name.contains('kopi susu') && !name.contains('ice')) {
       return const ProductOptionGroup(
         title: 'Pilihan Gula',
         icon: Icons.coffee_rounded,
@@ -128,6 +128,9 @@ class ProductOrderBottomSheet {
     return cat.contains('makan') ||
         cat.contains('food') ||
         cat.contains('snack') ||
+        cat.contains('indomie') ||
+        cat == 'nasi' ||
+        cat.contains('paket') ||
         sub.contains('makan') ||
         sub.contains('goreng') ||
         sub.contains('nyemek') ||
@@ -137,9 +140,12 @@ class ProductOrderBottomSheet {
         n.contains('nasi') ||
         n.contains('mie') ||
         n.contains('indomie') ||
+        n.contains('telur') ||
         n.contains('gyoza') ||
         n.contains('fries') ||
-        n.contains('toast') ||
+        n.contains('pau') ||
+        n.contains('pao') ||
+        n.contains('platter') ||
         n.contains('cireng') ||
         n.contains('tahu');
   }

@@ -39,7 +39,7 @@ class AiChatService extends ChangeNotifier {
   void _initializeChat() {
     _messages.clear();
 
-    final starterProducts = _findProducts(['ic-3', 'nk-s-5', 'snack-2']);
+    final starterProducts = _findProducts(['2', '15', '40']);
 
     _messages.add(
       ChatMessage(
@@ -208,8 +208,8 @@ class AiChatService extends ChangeNotifier {
             '• **Mix Platter**: Porsi komplit isi sosis, kentang goreng, dan nugget buat ganjal lapar!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['m-in-1', 'm-ig-1', 'snack-6']),
-        quickReplies: ['Minuman Pendamping', 'Paket Indomie + Es Teh', 'Camilan Tambahan'],
+        products: _findProducts(['32', '31', '40']),
+        quickReplies: ['Minuman Pendamping', 'Mie Goreng Paket', 'Camilan Tambahan'],
       );
     }
 
@@ -221,12 +221,12 @@ class AiChatService extends ChangeNotifier {
         id: id,
         text:
             'Siap kak! Kalau lagi nggak mau mie, kami punya menu nasi hangat yang siap mengenyangkan:\n\n'
-            '• **Nasi Goreng Telur**: Nasi goreng hangat harum bumbu khas lengkap dengan telur.\n'
+            '• **Nasi Goreng**: Nasi goreng hangat harum bumbu khas lengkap dengan telur.\n'
             '• **Nasi Telur Barendo**: Nasi pulen dengan telur barendo crispy gurih.\n'
-            '• **Nasi Ayam Krispi**: Potongan ayam krispi renyah dengan sambal mantap.',
+            '• **Nasi Ayam Crispy**: Potongan ayam crispy renyah dengan sambal mantap.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['m-np-1', 'm-np-2', 'm-np-3']),
+        products: _findProducts(['33', '34', '35']),
         quickReplies: ['Minuman Pendamping', 'Es Teh Segar', 'Info Promo'],
       );
     }
@@ -245,7 +245,7 @@ class AiChatService extends ChangeNotifier {
             'Mau langsung coba pesan menu favoritmu?',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-3', 'ic-2', 'm-np-1']),
+        products: _findProducts(['2', '1', '33']),
         quickReplies: ['Pakai Voucher BREAK20', 'Lihat Menu Kopi', 'Camilan Favorit'],
       );
     }
@@ -259,11 +259,11 @@ class AiChatService extends ChangeNotifier {
         text:
             'Pilihan mantap buat kamu pencinta cokelat! Di BreakFree kami punya racikan cokelat manis yang lembut dan lumer:\n\n'
             '• **Signature Coklat**: Coklat dingin khas yang manis, creamy, dan pekat.\n'
-            '• **Hot Coklat Milk**: Seduhan coklat hangat berpadu susu segar yang menenangkan.\n'
-            '• **Hot Coklat Ori**: Cita rasa kakao original yang kaya dan harum.',
+            '• **Choco Milk**: Seduhan coklat hangat berpadu susu segar yang menenangkan.\n'
+            '• **Hot Choco Ori**: Cita rasa kakao original yang kaya dan harum.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['nk-s-2', 'nk-c-2', 'nk-c-1']),
+        products: _findProducts(['13', '6', '5']),
         quickReplies: ['Camilan Pendamping Coklat', 'Minuman Non-Kopi Lain', 'Info Promo BREAK20'],
       );
     }
@@ -278,7 +278,7 @@ class AiChatService extends ChangeNotifier {
             'Untuk pencinta matcha, kami punya **Signature Matcha** premium dengan karakter teh hijau autentik yang dipadukan susu creamy lembut.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['nk-s-5']),
+        products: _findProducts(['15']),
         quickReplies: ['Camilan Teman Matcha', 'Menu Red Velvet & Taro', 'Minuman Segar Lain'],
       );
     }
@@ -297,20 +297,20 @@ class AiChatService extends ChangeNotifier {
               '• **Mix Platter**: Porsi komplit isi sosis, kentang goreng, dan nugget buat ganjal lapar!',
           isUser: false,
           timestamp: now,
-          products: _findProducts(['m-in-1', 'm-ig-1', 'snack-6']),
-          quickReplies: ['Minuman Pendamping', 'Paket Indomie + Es Teh', 'Camilan Tambahan'],
+          products: _findProducts(['32', '31', '40']),
+          quickReplies: ['Minuman Pendamping', 'Mie Goreng Paket', 'Camilan Tambahan'],
         );
       } else if (excludeMie) {
         return ChatMessage(
           id: id,
           text:
               'Kalau lagi nggak mau mie, kami punya menu nasi hangat yang siap mengenyangkan:\n\n'
-              '• **Nasi Goreng Telur**: Nasi goreng hangat harum bumbu khas lengkap dengan telur.\n'
+              '• **Nasi Goreng**: Nasi goreng hangat harum bumbu khas lengkap dengan telur.\n'
               '• **Nasi Telur Barendo**: Nasi pulen dengan telur barendo crispy gurih.\n'
-              '• **Nasi Ayam Krispi**: Potongan ayam krispi renyah dengan sambal mantap.',
+              '• **Nasi Ayam Crispy**: Potongan ayam crispy renyah dengan sambal mantap.',
           isUser: false,
           timestamp: now,
-          products: _findProducts(['m-np-1', 'm-np-2', 'm-np-3']),
+          products: _findProducts(['33', '34', '35']),
           quickReplies: ['Minuman Pendamping', 'Es Teh Segar', 'Info Promo'],
         );
       } else {
@@ -319,11 +319,11 @@ class AiChatService extends ChangeNotifier {
           text:
               'Lagi lapar berat kak? Dapur BreakFree siap menyajikan hidangan hangat dan lezat:\n\n'
               '• **Indomie Nyemek**: Best seller kami! Kuah kental gurih dengan telur dan rempah nikmat.\n'
-              '• **Nasi Goreng Telur**: Nasi goreng wangi disajikan hangat.\n'
+              '• **Nasi Goreng**: Nasi goreng wangi disajikan hangat.\n'
               '• **Nasi Telur Barendo**: Nasi pulen dengan telur crispy gurih.',
           isUser: false,
           timestamp: now,
-          products: _findProducts(['m-in-1', 'm-np-1', 'm-np-2']),
+          products: _findProducts(['32', '33', '34']),
           quickReplies: ['Minuman Pendamping Makanan', 'Camilan Tambahan', 'Pakai Promo BREAK20'],
         );
       }
@@ -341,7 +341,7 @@ class AiChatService extends ChangeNotifier {
             '• **Indomie Goreng**: Gurih nikmat klasik favorit sepanjang masa.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['m-in-1', 'm-ig-1']),
+        products: _findProducts(['32', '31']),
         quickReplies: ['Minuman Pendamping', 'Tambah Telur', 'Camilan Goreng'],
       );
     }
@@ -354,11 +354,11 @@ class AiChatService extends ChangeNotifier {
         id: id,
         text:
             'Menu nasi hangat BreakFree siap bikin kenyang:\n\n'
-            '• **Nasi Goreng Telur**: Porsi pas dengan cita rasa gurih nagih.\n'
+            '• **Nasi Goreng**: Porsi pas dengan cita rasa gurih nagih.\n'
             '• **Nasi Telur Barendo**: Telur khas renyah berpadu nasi hangat pulen.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['m-np-1', 'm-np-2']),
+        products: _findProducts(['33', '34']),
         quickReplies: ['Minuman Pendamping', 'Tambah Es Teh', 'Info Promo'],
       );
     }
@@ -373,11 +373,11 @@ class AiChatService extends ChangeNotifier {
             'Untuk kamu yang suka rasa kopi manis, lembut, dan creamy, ini menu juara rekomendasi Barista kami:\n\n'
             '1. **Breakfree Aren Latte**: Perpaduan espresso mantap, susu ekstra creamy, dan gula aren asli yang legit.\n'
             '2. **Caramel Macchiato**: Sentuhan saus karamel gurih-manis yang lumer di lidah.\n'
-            '3. **Kopi Susu Sarijan**: Pilihan hangat klasik dengan paduan susu creamy lembut.\n\n'
+            '3. **Kopi Susu**: Pilihan hangat klasik dengan paduan susu creamy lembut.\n\n'
             'Silakan klik **+ Tambah** di bawah untuk langsung memasukkannya ke keranjangmu!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-3', 'ic-4', 'hc-3']),
+        products: _findProducts(['2', '3', '22']),
         quickReplies: ['Ada rekomendasi snack?', 'Kopi yang strong?', 'Minuman non-kopi?'],
       );
     }
@@ -390,12 +390,12 @@ class AiChatService extends ChangeNotifier {
         id: id,
         text:
             'Butuh suntikan energi ekstra untuk nugas malam atau fokus kerja? Ini rekomendasi kopi mantap tanpa kompromi:\n\n'
-            '1. **Ice Kopi Ori**: Espresso murni dingin tanpa pemanis berlebih, bold dan menyegarkan mata.\n'
-            '2. **Kopi Hitam Sarijan**: Diseduh tradisional dari biji pilihan, rasa roasted kuat yang khas.\n'
-            '3. **Kopi Ijo**: Racikan legendaris khas Malang dengan aroma sangrai unik yang bikin fresh sepanjang hari.',
+            '1. **Americano**: Espresso murni dingin/hangat tanpa pemanis berlebih, bold dan menyegarkan mata.\n'
+            '2. **Kopi Hitam**: Diseduh tradisional dari biji pilihan, rasa roasted kuat yang khas.\n'
+            '3. **Kopi Ijo**: Racikan legendaris dengan aroma sangrai unik yang bikin fresh sepanjang hari.',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-1', 'hc-1', 'hc-5']),
+        products: _findProducts(['4', '23', '24']),
         quickReplies: ['Kopi Manis & Creamy', 'Camilan Teman Nugas', 'Info Wi-Fi & Colokan'],
       );
     }
@@ -408,12 +408,12 @@ class AiChatService extends ChangeNotifier {
         id: id,
         text:
             'Tips dari Barista BreakFree untuk yang sensitif asam lambung atau maag:\n\n'
-            '• **Pilih kopi dengan susu**: Seperti **Breakfree Aren Latte** atau **Kopi Susu Sarijan** karena kandungan susu membantu menetralkan keasaman espresso di lambung.\n'
-            '• **Pastikan perut terisi**: Pesan dulu camilan seperti French Fries atau Nasi Telur Barendo.\n'
+            '• **Pilih kopi dengan susu**: Seperti **Breakfree Aren Latte** atau **Kopi Susu** karena kandungan susu membantu menetralkan keasaman espresso di lambung.\n'
+            '• **Pastikan perut terisi**: Pesan dulu camilan seperti Mix Platter atau Nasi Telur Barendo.\n'
             '• **Opsi Non-Kopi**: Varian **Signature Matcha** atau **Signature Red Velvet** kami 100% bebas kafein kopi dan sangat ramah di lambung!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-3', 'nk-s-5', 'snack-2']),
+        products: _findProducts(['2', '15', '40']),
         quickReplies: ['Minuman Non-Kopi Lainnya', 'Pesan Nasi Telur Barendo', 'Kopi Manis'],
       );
     }
@@ -426,30 +426,30 @@ class AiChatService extends ChangeNotifier {
         id: id,
         text:
             'Lagi pengen yang seger-seger dingin pelepas dahaga? Ini deretan minuman non-kopi paling favorit di siang hari:\n\n'
-            '• **Lychee Tea**: Teh manis dingin dengan aroma leci tropis yang super wangi.\n'
+            '• **Leci Tea**: Teh manis dingin dengan aroma leci tropis yang super wangi.\n'
             '• **Lemon Tea**: Perpaduan teh dan perasan lemon segar yang cerah dan membangkitkan mood.\n'
             '• **Grape Fizz**: Minuman anggur berkarbonasi ringan yang bikin tenggorokan plong!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['nk-t-3', 'nk-t-2', 'nk-t-6']),
+        products: _findProducts(['9', '10', '97']),
         quickReplies: ['Non-Kopi Creamy', 'Camilan Goreng', 'Menu Makanan'],
       );
     }
 
     // ---------------------------------------------------------
-    // 9. CAMILAN / SNACK / NGEMIL / CIRENG / KENTANG / FRIES
+    // 9. CAMILAN / SNACK / NGEMIL / CIRENG / BAKSO TAHU / GYOZA / PLATTER
     // ---------------------------------------------------------
-    if (_matches(q, ['snack', 'camilan', 'cemilan', 'ngemil', 'kentang', 'fries', 'cireng', 'bakso', 'gyoza', 'platter', 'pao'])) {
+    if (_matches(q, ['snack', 'camilan', 'cemilan', 'ngemil', 'kentang', 'fries', 'cireng', 'bakso', 'gyoza', 'platter', 'pao', 'pau'])) {
       return ChatMessage(
         id: id,
         text:
             'Nongkrong tanpa ngemil rasanya kurang lengkap! Ini camilan paling renyah & gurih buat temen ngobrol:\n\n'
-            '• **French Fries**: Kentang goreng renyah keemasan dengan saus cocolan gurih.\n'
-            '• **Cireng**: Tekstur kenyal renyah di luar dengan cocolan saus pedas manis mantap.\n'
-            '• **Mix Platter**: Porsi komplit isi nugget ayam, kentang, dan sosis buat rame-rame!',
+            '• **Mix Platter**: Porsi komplit isi nugget ayam, kentang, dan sosis buat rame-rame!\n'
+            '• **Cireng**: Tekstur kenyal renyah di luar dengan cocolan saus rujak pedas manis mantap.\n'
+            '• **Gyoza**: Dumpling isi gurih nikmat disajikan goreng atau kukus!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['snack-2', 'snack-3', 'snack-6', 'snack-4']),
+        products: _findProducts(['40', '44', '43', '42']),
         quickReplies: ['Rekomendasi Kopi', 'Minuman Segar', 'Paket Berdua'],
       );
     }
@@ -472,7 +472,7 @@ class AiChatService extends ChangeNotifier {
             'Yuk mampir atau pesan menu favoritmu sekarang!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-3', 'snack-2']),
+        products: _findProducts(['2', '40']),
         quickReplies: ['Lihat Menu Kopi', 'Promo Hari Ini', 'Cara Pesan'],
       );
     }
@@ -492,7 +492,7 @@ class AiChatService extends ChangeNotifier {
             '5. Ambil pesananmu di bar counter saat nomor pesanan dipanggil!',
         isUser: false,
         timestamp: now,
-        products: _findProducts(['ic-3', 'm-in-1']),
+        products: _findProducts(['2', '32']),
         quickReplies: ['Lacak Pesanan Saya', 'Pakai Promo BREAK20', 'Rekomendasi Kopi'],
       );
     }
@@ -524,7 +524,7 @@ class AiChatService extends ChangeNotifier {
               'Saat ini kamu belum memiliki pesanan aktif. Silakan pilih menu kopi atau makanan favoritmu, lalu lakukan checkout untuk mulai melacak pesanan secara live!',
           isUser: false,
           timestamp: now,
-          products: _findProducts(['ic-3', 'snack-2']),
+          products: _findProducts(['2', '40']),
           quickReplies: ['Lihat Menu Kopi', 'Camilan Favorit', 'Info Promo'],
         );
       }
@@ -565,7 +565,7 @@ class AiChatService extends ChangeNotifier {
           'Coba ceritakan apa yang lagi kamu inginkan? Misalnya: *"mau kopi manis"*, *"minuman non-kopi yang segar"*, *"makanan kenyang"*, atau *"ada diskon apa hari ini?"*.',
       isUser: false,
       timestamp: now,
-      products: _findProducts(['ic-3', 'nk-s-5', 'm-in-1']),
+      products: _findProducts(['2', '15', '32']),
       quickReplies: defaultQuickSuggestions,
     );
   }
