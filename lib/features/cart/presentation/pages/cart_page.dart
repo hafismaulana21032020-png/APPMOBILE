@@ -382,10 +382,8 @@ class _CartPageState extends State<CartPage> {
           order: newOrder,
           onPaid: (statusRes) {
             if (!mounted) return;
-            Navigator.pushNamedAndRemoveUntil(
-              context,
+            _navigateAfterCheckout(
               AppRoutes.paymentSuccess,
-              (route) => false,
               arguments: {
                 'orderNumber': newOrder.id,
                 'queueNumber': newOrder.queueNumber,
@@ -414,29 +412,19 @@ class _CartPageState extends State<CartPage> {
                 duration: const Duration(seconds: 4),
               ),
             );
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              AppRoutes.orderTracking,
-              (route) => false,
-            );
+            _navigateAfterCheckout(AppRoutes.orderTracking);
           },
           onPayLater: () {
             if (!mounted) return;
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              AppRoutes.orderTracking,
-              (route) => false,
-            );
+            _navigateAfterCheckout(AppRoutes.orderTracking);
           },
         );
         return;
       }
 
       // Alur pembayaran Cash di kasir
-      Navigator.pushNamedAndRemoveUntil(
-        context,
+      _navigateAfterCheckout(
         AppRoutes.paymentSuccess,
-        (route) => false,
         arguments: {
           'orderNumber': newOrder.id,
           'queueNumber': newOrder.queueNumber,
@@ -463,6 +451,16 @@ class _CartPageState extends State<CartPage> {
         ),
       );
     }
+  }
+
+  void _navigateAfterCheckout(String routeName, {Object? arguments}) {
+    final navigator = Navigator.of(context);
+    // Pertahankan HomePage sebagai root stack agar tombol Back tidak keluar ke Login.
+    navigator.pushNamedAndRemoveUntil(
+      AppRoutes.home,
+      (route) => false,
+    );
+    navigator.pushNamed(routeName, arguments: arguments);
   }
 
   @override

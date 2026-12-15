@@ -1,6 +1,8 @@
 import 'package:breakfree_app/app.dart';
 import 'package:breakfree_app/core/constants/app_assets.dart';
 import 'package:breakfree_app/core/routes/app_router.dart';
+import 'package:breakfree_app/core/routes/app_routes.dart';
+import 'package:breakfree_app/core/services/api_service.dart';
 import 'package:breakfree_app/core/theme/app_theme.dart';
 import 'package:breakfree_app/core/utils/app_formatters.dart';
 import 'package:breakfree_app/core/utils/app_validators.dart';
@@ -15,6 +17,7 @@ import 'package:breakfree_app/features/auth/presentation/pages/login_page.dart';
 import 'package:breakfree_app/features/auth/presentation/pages/register_page.dart';
 import 'package:breakfree_app/features/cart/domain/services/cart_service.dart';
 import 'package:breakfree_app/features/cart/presentation/pages/cart_page.dart';
+import 'package:breakfree_app/features/cart/presentation/pages/payment_success_page.dart';
 import 'package:breakfree_app/features/home/data/menu_data.dart';
 import 'package:breakfree_app/features/home/domain/services/ai_chat_service.dart';
 import 'package:breakfree_app/features/home/domain/services/menu_service.dart';
@@ -806,4 +809,172 @@ void main() {
       expect(find.text('budi@gmail.com'), findsOneWidget);
     });
   });
+
+  group('Session & Navigation Stability Regression Tests', () {
+    testWidgets(
+        'BreakFreeApp with AppRoutes.home starts directly on HomePage without flashing LoginPage',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        MenuService.instance.stopAutoSync();
+        HomeTabController.instance.resetToHome();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(const BreakFreeApp(initialRoute: AppRoutes.home));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(find.byType(LoginPage), findsNothing);
+      expect(find.text('Selamat datang kembali!'), findsNothing);
+    });
+
+    testWidgets(
+        'LoginPage does not hijack navigation back to HomePage while registering',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(const BreakFreeApp());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      final regLink = find.textContaining('Daftar akun', findRichText: true);
+      await tester.ensureVisible(regLink);
+      await tester.tap(regLink);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegisterPage), findsOneWidget);
+      expect(find.byType(HomePage), findsNothing);
+    });
+
+    test(
+        'UserService caches profile locally and clearSession removes saved profile',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      addTearDown(() async {
+        await ApiService.instance.clearSession();
+        UserService.instance.clear();
+        SharedPreferences.setMockInitialValues({});
+      });
+
+      UserService.instance.setFromJson({
+        'id': 77,
+        'name': 'Dina',
+        'email': 'dina@breakfree.id',
+        'points': 1250,
+      });
+
+      await testerPumpWait();
+      UserService.instance.clear();
+      expect(UserService.instance.name, '');
+
+      await UserService.instance.loadCachedProfile();
+      expect(UserService.instance.id, 77);
+      expect(UserService.instance.name, 'Dina');
+      expect(UserService.instance.email, 'dina@breakfree.id');
+      expect(UserService.instance.points, 1250);
+
+      await ApiService.instance.clearSession();
+      UserService.instance.clear();
+      await UserService.instance.loadCachedProfile();
+      expect(UserService.instance.name, '');
+      expect(UserService.instance.email, '');
+      expect(UserService.instance.points, 0);
+    });
+
+    testWidgets(
+        'Secondary bottom nav returns cleanly from AccountPage to root HomePage',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        MenuService.instance.stopAutoSync();
+        HomeTabController.instance.resetToHome();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(const BreakFreeApp(initialRoute: AppRoutes.home));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Akun'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountPage), findsOneWidget);
+
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(HomeTabController.instance.currentIndex, 1);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(HomeTabController.instance.currentIndex, 0);
+    });
+
+    testWidgets(
+        'PaymentSuccessPage safely parses num and String numeric route arguments',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        MenuService.instance.stopAutoSync();
+        HomeTabController.instance.resetToHome();
+        UserService.instance.clear();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.paymentSuccess,
+                      arguments: {
+                        'orderNumber': '#BF-9001',
+                        'queueNumber': 'A-09',
+                        'paymentMethod': 'QRIS',
+                        'totalPayment': 32000.0,
+                        'points': {
+                          'earned': '640',
+                          'used': 0.0,
+                          'discountAmount': 0.0,
+                          'currentBalance': 2400.0,
+                          'isPending': false,
+                        },
+                      },
+                    );
+                  },
+                  child: const Text('Go Receipt'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Go Receipt'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PaymentSuccessPage), findsOneWidget);
+      expect(find.text('#BF-9001'), findsOneWidget);
+      expect(UserService.instance.points, 2400);
+    });
+  });
 }
+
+Future<void> testerPumpWait() => Future<void>.delayed(Duration.zero);

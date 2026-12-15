@@ -11,6 +11,7 @@ class ApiService {
   static final ApiService instance = ApiService._();
 
   static const String _tokenPrefsKey = 'breakfree_auth_token';
+  static const String _userCachePrefsKey = 'breakfree_cached_user';
   static const String _dartDefineBaseUrl = String.fromEnvironment('API_BASE_URL');
   static const String productionBaseUrl =
       'https://bfc-be-production.up.railway.app/api/v1/mobile';
@@ -79,8 +80,38 @@ class ApiService {
     }
   }
 
+  Future<void> saveCachedUserJson(Map<String, dynamic> userJson) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_userCachePrefsKey, jsonEncode(userJson));
+    } catch (e) {
+      debugPrint('ApiService saveCachedUserJson error: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadCachedUserJson() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_userCachePrefsKey);
+      if (raw == null || raw.trim().isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+    } catch (e) {
+      debugPrint('ApiService loadCachedUserJson error: $e');
+    }
+    return null;
+  }
+
   Future<void> clearSession() async {
     await setAuthToken(null);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_userCachePrefsKey);
+    } catch (e) {
+      debugPrint('ApiService clearSession cache error: $e');
+    }
   }
 
   // ===========================================================================
@@ -359,15 +390,18 @@ class ApiService {
     if (body.trim().isEmpty) {
       return {
         'success': false,
+        'statusCode': statusCode,
         'message': 'Respons server kosong (HTTP $statusCode).',
       };
     }
     final decoded = jsonDecode(body);
     if (decoded is Map<String, dynamic>) {
+      decoded.putIfAbsent('statusCode', () => statusCode);
       return decoded;
     }
     return {
       'success': false,
+      'statusCode': statusCode,
       'message': 'Format respons server tidak valid.',
     };
   }
@@ -377,7 +411,7 @@ class ApiService {
       final uri = Uri.parse('$baseUrl$path');
       final response = await http
           .get(uri, headers: _buildHeaders())
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 15));
       final body = utf8.decode(response.bodyBytes);
       return _decodeJsonResponse(body, response.statusCode);
     } catch (e) {
@@ -389,7 +423,7 @@ class ApiService {
           final fallbackUri = Uri.parse('$androidFallbackUrl$path');
           final response = await http
               .get(fallbackUri, headers: _buildHeaders())
-              .timeout(const Duration(seconds: 8));
+              .timeout(const Duration(seconds: 15));
           customBaseUrl = androidFallbackUrl;
           final body = utf8.decode(response.bodyBytes);
           return _decodeJsonResponse(body, response.statusCode);
@@ -435,7 +469,7 @@ class ApiService {
       final uri = Uri.parse('$baseUrl$path');
       final response = await http
           .put(uri, headers: _buildHeaders(), body: jsonEncode(data))
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 15));
       final body = utf8.decode(response.bodyBytes);
       return _decodeJsonResponse(body, response.statusCode);
     } catch (e) {
@@ -447,7 +481,7 @@ class ApiService {
           final fallbackUri = Uri.parse('$androidFallbackUrl$path');
           final response = await http
               .put(fallbackUri, headers: _buildHeaders(), body: jsonEncode(data))
-              .timeout(const Duration(seconds: 8));
+              .timeout(const Duration(seconds: 15));
           customBaseUrl = androidFallbackUrl;
           final body = utf8.decode(response.bodyBytes);
           return _decodeJsonResponse(body, response.statusCode);

@@ -21,16 +21,33 @@ void handleSecondaryBottomNavTap(
   switch (index) {
     case 0:
       HomeTabController.instance.resetToHome();
-      Navigator.popUntil(context, (route) => route.isFirst);
+      if (Navigator.canPop(context)) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+      } else {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoutes.home,
+          (route) => false,
+        );
+      }
       break;
     case 1:
-      Navigator.pushNamed(context, AppRoutes.menu);
+      if (Navigator.canPop(context)) {
+        HomeTabController.instance.selectTab(1);
+        Navigator.popUntil(context, (route) => route.isFirst);
+      } else {
+        Navigator.pushNamed(context, AppRoutes.menu);
+      }
       break;
     case 2:
       showAiAssistantSheet(context);
       break;
     case 3:
-      Navigator.pushNamed(context, AppRoutes.account);
+      if (Navigator.canPop(context)) {
+        Navigator.pushReplacementNamed(context, AppRoutes.account);
+      } else {
+        Navigator.pushNamed(context, AppRoutes.account);
+      }
       break;
   }
 }

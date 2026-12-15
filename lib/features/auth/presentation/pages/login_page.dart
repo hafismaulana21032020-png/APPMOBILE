@@ -38,7 +38,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _checkExistingSession();
     _webGoogleSub = GoogleAuthService.instance.webSignInResults.listen((res) async {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       if (res['success'] == true) {
@@ -55,18 +54,6 @@ class _LoginPageState extends State<LoginPage> {
         );
       }
     });
-  }
-
-  Future<void> _checkExistingSession() async {
-    await ApiService.instance.loadSavedToken();
-    if (!ApiService.instance.hasToken) return;
-
-    final synced = await UserService.instance.syncWithBackend();
-    if (synced && mounted) {
-      await _hydrateAppServices();
-      if (!mounted) return;
-      Navigator.pushReplacementNamed(context, AppRoutes.home);
-    }
   }
 
   Future<void> _hydrateAppServices() async {
@@ -116,7 +103,11 @@ class _LoginPageState extends State<LoginPage> {
         ? UserService.instance.name
         : UserService.instance.email;
     _showSnackBar('Berhasil masuk! Selamat datang, $name');
-    Navigator.pushReplacementNamed(context, AppRoutes.home);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.home,
+      (route) => false,
+    );
   }
 
   Future<void> _onLogin() async {

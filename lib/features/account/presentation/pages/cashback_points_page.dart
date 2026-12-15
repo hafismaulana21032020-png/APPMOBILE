@@ -36,7 +36,10 @@ class _CashbackPointsPageState extends State<CashbackPointsPage> {
       final res = await ApiService.instance.getMyPoints();
       if (res['success'] == true && res['data'] != null) {
         final data = res['data'];
-        final balance = data['balance'] as int? ?? 0;
+        final rawBalance = data['balance'];
+        final balance = rawBalance is num
+            ? rawBalance.toInt()
+            : int.tryParse(rawBalance?.toString() ?? '') ?? 0;
         UserService.instance.setPoints(balance);
 
         final rawLogs = data['logs'] as List<dynamic>? ?? [];

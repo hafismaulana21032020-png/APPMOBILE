@@ -184,7 +184,15 @@ class _OrderTrackingPageState extends State<OrderTrackingPage> {
         final activeOrder = orderService.activeOrder;
         final history = orderService.orderHistory;
 
-        return Scaffold(
+        final canPop = Navigator.canPop(context);
+        return PopScope(
+          canPop: canPop,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              _onBack();
+            }
+          },
+          child: Scaffold(
           backgroundColor: AppColors.backgroundColor,
           appBar: AppBar(
             backgroundColor: Colors.white,
@@ -279,6 +287,7 @@ class _OrderTrackingPageState extends State<OrderTrackingPage> {
                 ? _buildActiveOrderView(activeOrder)
                 : _buildHistoryView(history),
           ),
+        ),
         );
       },
     );

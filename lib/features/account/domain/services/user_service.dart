@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 import '../../../../core/services/api_service.dart';
 
+enum SessionSyncStatus {
+  valid,
+  invalidToken,
+  networkError,
+}
+
 class UserService extends ChangeNotifier {
   UserService._();
   static final UserService instance = UserService._();
@@ -28,7 +34,7 @@ class UserService extends ChangeNotifier {
   int get points => _points;
   bool get isLoggedIn => ApiService.instance.hasToken && _email.isNotEmpty;
 
-  void setFromJson(Map<String, dynamic> data) {
+  void setFromJson(Map<String, dynamic> data, {bool persist = true}) {
     _id = (data['id'] as num?)?.toInt() ?? _id;
     _name = data['name']?.toString() ?? _name;
     _email = data['email']?.toString() ?? _email;
@@ -60,7 +66,27 @@ class UserService extends ChangeNotifier {
         data['member_badge']?.toString() ??
         'Member BreakFree';
     _points = (data['points'] as num?)?.toInt() ?? _points;
+    if (persist) {
+      ApiService.instance.saveCachedUserJson({
+        if (_id != null) 'id': _id,
+        'name': _name,
+        'email': _email,
+        'phone': _phone,
+        'birthDate': _birthDate,
+        'avatarUrl': _avatarUrl,
+        'hasPassword': _hasPassword,
+        'memberBadge': _memberBadge,
+        'points': _points,
+      });
+    }
     notifyListeners();
+  }
+
+  Future<void> loadCachedProfile() async {
+    final cached = await ApiService.instance.loadCachedUserJson();
+    if (cached != null) {
+      setFromJson(cached, persist: false);
+    }
   }
 
   void clear() {
@@ -132,24 +158,34 @@ class UserService extends ChangeNotifier {
     return res;
   }
 
-  /// Sinkronisasi profil dengan data terbaru dari database MySQL backend
-  Future<bool> syncWithBackend() async {
-    if (!ApiService.instance.hasToken) return false;
+  /// Sinkronisasi profil dengan backend dan membedakan token invalid (401) vs gangguan jaringan.
+  Future<SessionSyncStatus> syncSession() async {
+    if (!ApiService.instance.hasToken) return SessionSyncStatus.invalidToken;
     try {
       final res = await ApiService.instance.getProfile();
       if (res['success'] == true && res['profile'] is Map<String, dynamic>) {
         setFromJson(res['profile'] as Map<String, dynamic>);
-        return true;
+        return SessionSyncStatus.valid;
       }
+
       final authMe = await ApiService.instance.getAuthMe();
       if (authMe['success'] == true && authMe['user'] is Map<String, dynamic>) {
         setFromJson(authMe['user'] as Map<String, dynamic>);
-        return true;
+        return SessionSyncStatus.valid;
       }
-      return false;
+
+      if (res['statusCode'] == 401 || authMe['statusCode'] == 401) {
+        return SessionSyncStatus.invalidToken;
+      }
+      return SessionSyncStatus.networkError;
     } catch (e) {
-      debugPrint('UserService syncWithBackend error: $e');
-      return false;
+      debugPrint('UserService syncSession error: $e');
+      return SessionSyncStatus.networkError;
     }
+  }
+
+  /// Sinkronisasi profil dengan data terbaru dari database MySQL backend
+  Future<bool> syncWithBackend() async {
+    return (await syncSession()) == SessionSyncStatus.valid;
   }
 }

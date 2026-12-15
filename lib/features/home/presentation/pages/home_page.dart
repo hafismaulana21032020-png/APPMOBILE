@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/constants/app_dimensions.dart';
 import '../../../../core/routes/app_routes.dart';
+import '../../../../core/services/api_service.dart';
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../account/domain/services/notification_service.dart';
 import '../../../account/domain/services/user_service.dart';
@@ -59,7 +61,43 @@ class _HomePageState extends State<HomePage> {
     PromoService.instance.fetchActivePromos();
     FavoriteService.instance.fetchFavorites();
     NotificationService.instance.fetchNotifications();
-    UserService.instance.syncWithBackend();
+    _verifyActiveSession();
+  }
+
+  Future<void> _verifyActiveSession() async {
+    // Jangan redirect saat mode preview/test tanpa token tersimpan.
+    if (!ApiService.instance.hasToken) return;
+    final status = await UserService.instance.syncSession();
+    if (!mounted) return;
+    if (status == SessionSyncStatus.invalidToken) {
+      await _forceLogoutInvalidSession();
+    }
+  }
+
+  Future<void> _forceLogoutInvalidSession() async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await ApiService.instance.clearSession();
+    await GoogleAuthService.instance.signOut();
+    UserService.instance.clear();
+    FavoriteService.instance.clear();
+    NotificationService.instance.clear();
+    OrderService.instance.clearAll();
+    CartService.instance.clear();
+    HomeTabController.instance.resetToHome();
+    if (!mounted) return;
+    navigator.pushNamedAndRemoveUntil(
+      AppRoutes.login,
+      (route) => false,
+    );
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Sesi kamu telah berakhir. Silakan masuk kembali.'),
+        backgroundColor: AppColors.primaryBrown,
+        duration: Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
@@ -341,8 +379,15 @@ class _HomePageState extends State<HomePage> {
         final movingForward =
             tabController.currentIndex >= tabController.previousIndex;
 
-        return Scaffold(
-          backgroundColor: AppColors.backgroundColor,
+        return PopScope(
+          canPop: activeTab == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && tabController.currentIndex != 0) {
+              tabController.selectTab(0);
+            }
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.backgroundColor,
           body: SafeArea(
             child: Stack(
               children: [
@@ -410,6 +455,7 @@ class _HomePageState extends State<HomePage> {
               }
             },
           ),
+        ),
         );
       },
     );

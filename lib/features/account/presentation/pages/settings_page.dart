@@ -3,13 +3,18 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/services/api_service.dart';
+import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_validators.dart';
 import '../../../../core/widgets/password_similarity_warning_dialog.dart';
+import '../../domain/services/notification_service.dart';
 import '../../domain/services/user_service.dart';
 import '../../../cart/domain/services/cart_service.dart';
+import '../../../home/domain/services/favorite_service.dart';
+import '../../../home/presentation/controllers/home_tab_controller.dart';
 import '../../../home/presentation/widgets/home_bottom_nav_bar.dart';
 import '../../../home/presentation/widgets/home_nav_helper.dart';
+import '../../../order/domain/services/order_service.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -373,13 +378,30 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(dialogCtx);
-              _showMessage('Akun BreakFree berhasil dihapus.');
-              Navigator.pushNamedAndRemoveUntil(
-                context,
+              await ApiService.instance.clearSession();
+              await GoogleAuthService.instance.signOut();
+              UserService.instance.clear();
+              FavoriteService.instance.clear();
+              NotificationService.instance.clear();
+              OrderService.instance.clearAll();
+              CartService.instance.clear();
+              HomeTabController.instance.resetToHome();
+              if (!context.mounted) return;
+              navigator.pushNamedAndRemoveUntil(
                 AppRoutes.login,
                 (route) => false,
+              );
+              messenger.hideCurrentSnackBar();
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Akun BreakFree berhasil dihapus.'),
+                  backgroundColor: AppColors.primaryBrown,
+                  duration: Duration(seconds: 2),
+                ),
               );
             },
             style: ElevatedButton.styleFrom(

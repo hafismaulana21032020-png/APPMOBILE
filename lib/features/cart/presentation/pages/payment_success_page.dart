@@ -10,28 +10,37 @@ import '../../../account/domain/services/user_service.dart';
 class PaymentSuccessPage extends StatelessWidget {
   const PaymentSuccessPage({super.key});
 
+  static int _toInt(dynamic value, [int fallback = 0]) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? fallback;
+    return fallback;
+  }
+
   @override
   Widget build(BuildContext context) {
     // Ambil argumen dari route
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final paymentMethod = args?['paymentMethod'] as String? ?? 'QRIS';
-    final orderNumber = args?['orderNumber'] as String? ??
+    final paymentMethod = args?['paymentMethod']?.toString() ?? 'QRIS';
+    final orderNumber = args?['orderNumber']?.toString() ??
         '#BF-${(Random().nextInt(9000) + 1000).toString().padLeft(4, '0')}';
-    final queueNumber = args?['queueNumber'] as String? ?? 'A-01';
+    final queueNumber = args?['queueNumber']?.toString() ?? 'A-01';
     final isCash = paymentMethod.toLowerCase().contains('cash') ||
         paymentMethod.toLowerCase().contains('tunai');
-    final totalPayment = args?['totalPayment'] as int? ?? 0;
+    final totalPayment = _toInt(args?['totalPayment']);
 
     // Data Poin & Cashback
-    final points = args?['points'] as Map<String, dynamic>?;
+    final rawPoints = args?['points'];
+    final points = rawPoints is Map ? Map<String, dynamic>.from(rawPoints) : null;
     final earned = points != null
-        ? (points['earned'] as int? ?? 0)
-        : (args?['earnedPoints'] as int? ?? 0);
-    final used = points != null ? (points['used'] as int? ?? 0) : 0;
-    final discountAmount = points != null ? (points['discountAmount'] as int? ?? 0) : 0;
+        ? _toInt(points['earned'])
+        : _toInt(args?['earnedPoints']);
+    final used = points != null ? _toInt(points['used']) : 0;
+    final discountAmount =
+        points != null ? _toInt(points['discountAmount']) : 0;
     final currentBalance = points != null && points['currentBalance'] != null
-        ? (points['currentBalance'] as int)
+        ? _toInt(points['currentBalance'], UserService.instance.points)
         : UserService.instance.points;
     final isPending = points != null ? (points['isPending'] as bool? ?? isCash) : isCash;
 
@@ -291,12 +300,14 @@ class PaymentSuccessPage extends StatelessWidget {
                                       color: Color(0xFF2E7D32),
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      'Hemat ${AppFormatters.formatRupiah(discountAmount)} ($used poin terpakai)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF2E7D32),
+                                    Expanded(
+                                      child: Text(
+                                        'Hemat ${AppFormatters.formatRupiah(discountAmount)} ($used poin terpakai)',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF2E7D32),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -369,7 +380,19 @@ class PaymentSuccessPage extends StatelessWidget {
                     height: 52,
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pushNamed(context, AppRoutes.orderTracking);
+                        if (Navigator.canPop(context)) {
+                          Navigator.pushReplacementNamed(
+                            context,
+                            AppRoutes.orderTracking,
+                          );
+                        } else {
+                          final navigator = Navigator.of(context);
+                          navigator.pushNamedAndRemoveUntil(
+                            AppRoutes.home,
+                            (route) => false,
+                          );
+                          navigator.pushNamed(AppRoutes.orderTracking);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryBrown,
@@ -394,11 +417,15 @@ class PaymentSuccessPage extends StatelessWidget {
                   // Kembali ke Menu Utama link
                   GestureDetector(
                     onTap: () {
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        AppRoutes.home,
-                        (route) => false,
-                      );
+                      if (Navigator.canPop(context)) {
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                      } else {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          AppRoutes.home,
+                          (route) => false,
+                        );
+                      }
                     },
                     child: const Text(
                       'Kembali ke Menu Utama',
@@ -443,20 +470,29 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: AppColors.secondaryText,
+          Flexible(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.secondaryText,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: valueBold ? FontWeight.bold : FontWeight.w500,
-              color: valueColor ?? AppColors.darkText,
+          const SizedBox(width: 12),
+          Flexible(
+            flex: 5,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: valueBold ? FontWeight.bold : FontWeight.w500,
+                color: valueColor ?? AppColors.darkText,
+              ),
             ),
           ),
         ],

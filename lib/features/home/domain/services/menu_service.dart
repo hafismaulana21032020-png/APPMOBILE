@@ -50,6 +50,7 @@ class MenuService extends ChangeNotifier {
   late final Map<String, ProductModel> _localById;
   late final Map<String, ProductModel> _localByNormName;
   List<ProductModel> _allProducts = List.from(breakfreeMenuItems);
+  String _lastCatalogSignature = '';
   bool _isLoading = false;
   DateTime? _lastFetched;
   Timer? _autoSyncTimer;
@@ -82,7 +83,7 @@ class MenuService extends ChangeNotifier {
 
   void startAutoSync() {
     _autoSyncTimer?.cancel();
-    _autoSyncTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+    _autoSyncTimer = Timer.periodic(const Duration(seconds: 8), (_) {
       fetchMenu(force: true);
     });
   }
@@ -259,11 +260,21 @@ class MenuService extends ChangeNotifier {
     return null;
   }
 
+  static String _buildCatalogSignature(List<ProductModel> items) {
+    return items
+        .map(
+          (p) =>
+              '${p.id}|${p.name}|${p.price}|${p.category}|${p.image}|${p.isAvailable ? 1 : 0}|${p.isFavorite ? 1 : 0}',
+        )
+        .join(';');
+  }
+
   /// Sinkronisasi katalog menu, foto upload Cloudinary/Web POS, harga, status Sold Out, dan favorit dari MySQL.
   Future<void> fetchMenu({bool force = false}) async {
+    if (_isLoading) return;
     if (!force &&
         _lastFetched != null &&
-        DateTime.now().difference(_lastFetched!).inSeconds < 3) {
+        DateTime.now().difference(_lastFetched!).inSeconds < 5) {
       return;
     }
 
@@ -365,11 +376,17 @@ class MenuService extends ChangeNotifier {
             ..clear()
             ..addAll(nextByNormName);
 
+          final nextSignature = _buildCatalogSignature(posProducts);
           _allProducts = posProducts;
+          _lastFetched = DateTime.now();
+          if (nextSignature != _lastCatalogSignature) {
+            _lastCatalogSignature = nextSignature;
+            notifyListeners();
+          }
+          return;
         }
 
         _lastFetched = DateTime.now();
-        notifyListeners();
       }
     } catch (e) {
       debugPrint('MenuService fetchMenu error: $e');

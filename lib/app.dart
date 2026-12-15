@@ -7,7 +7,12 @@ import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 
 class BreakFreeApp extends StatelessWidget {
-  const BreakFreeApp({super.key});
+  final String initialRoute;
+
+  const BreakFreeApp({
+    super.key,
+    this.initialRoute = AppRoutes.login,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +28,12 @@ class BreakFreeApp extends StatelessWidget {
           PointerDeviceKind.stylus,
         },
       ),
-      initialRoute: AppRoutes.login,
+      initialRoute: initialRoute,
+      onGenerateInitialRoutes: (String initialRouteName) {
+        return [
+          AppRouter.onGenerateRoute(RouteSettings(name: initialRouteName)),
+        ];
+      },
       onGenerateRoute: AppRouter.onGenerateRoute,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
